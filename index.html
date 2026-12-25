@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Bhondu's Little Buddy 🤍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Quicksand:wght@500;600;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Quicksand', sans-serif;
+    background: #1a0d22;
+    color: #fff;
+  }
+
+  #room {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(900px 700px at 50% 30%, #3a1a44 0%, transparent 55%),
+      radial-gradient(900px 700px at 50% 90%, #1a1030 0%, transparent 60%),
+      linear-gradient(180deg, #1a0d22 0%, #120a1a 100%);
+    transition: background 2s ease;
+  }
+  #room.rainy {
+    background:
+      radial-gradient(900px 700px at 50% 20%, #1e2a44 0%, transparent 55%),
+      linear-gradient(180deg, #141c2a 0%, #0a1018 100%);
+  }
+  #room.morning {
+    background:
+      radial-gradient(900px 700px at 50% 20%, #4a2a1a 0%, transparent 55%),
+      linear-gradient(180deg, #3a1f14 0%, #1a0d08 100%);
+  }
+  #room.night {
+    background:
+      radial-gradient(900px 700px at 50% 20%, #1a1044 0%, transparent 55%),
+      linear-gradient(180deg, #0d0824 0%, #05020c 100%);
+  }
+
+  #particles {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #rainLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  #rainLayer.show { opacity: 1; }
+  .raindrop {
+    position: absolute;
+    top: -20px;
+    width: 2px;
+    height: 20px;
+    background: linear-gradient(180deg, transparent, rgba(200, 230, 255, 0.7));
+    border-radius: 2px;
+    animation: dropFall linear infinite;
+  }
+  @keyframes dropFall {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(110vh); opacity: 0.2; }
+  }
+
+  .buddy-wrap {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    cursor: grab;
+    touch-action: none;
+    will-change: transform;
+  }
+  .buddy-wrap:active { cursor: grabbing; }
+
+  .buddy {
+    position: relative;
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: buddyBreathe 3s ease-in-out infinite;
+    transform-origin: center bottom;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes buddyBreathe {
+    0%,100% { transform: scaleY(1) translateY(0); }
+    50% { transform: scaleY(1.02) translateY(-3px); }
+  }
+  .buddy-wrap.tap .buddy {
+    animation: buddyJump 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes buddyJump {
+    0%,100% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-25px) rotate(-6deg); }
+    60% { transform: translateY(-14px) rotate(6deg); }
+  }
+  .buddy-wrap.hug .buddy { animation: buddyHug 1.6s ease-in-out; }
+  @keyframes buddyHug {
+    0%,100% { transform: scale(1); }
+    30% { transform: scale(1.15) rotate(-3deg); }
+    60% { transform: scale(1.15) rotate(3deg); }
+  }
+  .buddy-wrap.sleep .buddy { animation: buddySleep 4s ease-in-out infinite; }
+  @keyframes buddySleep {
+    0%,100% { transform: scaleY(0.94) rotate(-2deg); }
+    50% { transform: scaleY(1) rotate(2deg); }
+  }
+  .buddy-wrap.dance .buddy { animation: buddyDance 0.5s ease-in-out infinite alternate; }
+  @keyframes buddyDance {
+    0% { transform: translateY(0) rotate(-6deg); }
+    100% { transform: translateY(-10px) rotate(6deg); }
+  }
+  .buddy-wrap.shoo .buddy { animation: buddyShoo 1.4s ease-in-out; }
+  @keyframes buddyShoo {
+    0%,100% { transform: translateX(0) rotate(0); }
+    20% { transform: translateX(-40px) rotate(-18deg) scale(0.9); }
+    40% { transform: translateX(40px) rotate(18deg) scale(0.9); }
+    60% { transform: translateX(-20px) rotate(-8deg) scale(1); }
+    80% { transform: translateX(10px) rotate(4deg); }
+  }
+
+  .buddy-head {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 5px #fff6e8,
+      0 0 0 7px #ffb8d8,
+      0 14px 30px -8px rgba(0,0,0,0.65),
+      0 0 40px rgba(255, 130, 200, 0.5);
+    z-index: 3;
+    transition: box-shadow 0.4s ease;
+  }
+  .buddy-head img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .buddy-head::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 20% 70%, rgba(255, 130, 180, 0.55) 0%, transparent 15%),
+      radial-gradient(circle at 80% 70%, rgba(255, 130, 180, 0.55) 0%, transparent 15%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .buddy-eyes {
+    position: absolute;
+    top: 55%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    gap: 26px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .buddy-eyes .eye {
+    width: 8px; height: 8px;
+    background: rgba(30, 10, 30, 0.75);
+    border-radius: 50%;
+    animation: eyeBlink 4s ease-in-out infinite;
+  }
+  .buddy-eyes .eye:nth-child(2) { animation-delay: 0.05s; }
+  @keyframes eyeBlink {
+    0%, 95%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(0.1); }
+  }
+
+  .buddy-body {
+    position: relative;
+    width: 130px;
+    height: 100px;
+    margin-top: -14px;
+    border-radius: 70px 70px 30px 30px;
+    background: linear-gradient(180deg, #7a8aff 0%, #4a4ab0 100%);
+    box-shadow:
+      inset -8px -8px 18px rgba(30, 30, 90, 0.35),
+      inset 8px 8px 18px rgba(200, 210, 255, 0.4),
+      0 16px 30px -10px rgba(0,0,0,0.7);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Caveat', cursive;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.85);
+  }
+  .buddy-arm {
+    position: absolute;
+    width: 26px;
+    height: 40px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #7a8aff, #4a4ab0);
+    box-shadow: inset -3px -3px 8px rgba(30, 30, 90, 0.4);
+    top: 20px;
+    z-index: 1;
+    transition: transform 0.4s ease;
+  }
+  .buddy-arm.left { left: -14px; transform-origin: top right; transform: rotate(20deg); }
+  .buddy-arm.right { right: -14px; transform-origin: top left; transform: rotate(-20deg); }
+  .buddy-wrap.wave .buddy-arm.right { animation: waveArm 0.5s ease-in-out 3 alternate; }
+  @keyframes waveArm {
+    0% { transform: rotate(-20deg); }
+    100% { transform: rotate(-70deg); }
+  }
+  .buddy-wrap.hug .buddy-arm.left { transform: rotate(70deg) translateX(10px); }
+  .buddy-wrap.hug .buddy-arm.right { transform: rotate(-70deg) translateX(-10px); }
+
+  .buddy-feet { display: flex; gap: 16px; margin-top: -6px; z-index: 1; }
+  .buddy-feet::before,
+  .buddy-feet::after {
+    content: '';
+    width: 30px; height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #4a4ab0, #2a2a80);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+  }
+
+  .buddy-heart {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.6rem;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+    filter: drop-shadow(0 0 12px rgba(255, 130, 200, 0.95));
+  }
+  .buddy-heart.show { animation: heartFloatUp 1.6s ease-out forwards; }
+  @keyframes heartFloatUp {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -60px) scale(1.4); }
+  }
+
+  .speech {
+    position: fixed;
+    left: 50%;
+    bottom: 8.5rem;
+    transform: translateX(-50%) translateY(20px);
+    max-width: 88vw;
+    text-align: center;
+    padding: 0.8rem 1.2rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 22px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    color: #ffe1f1;
+    text-shadow: 0 0 12px rgba(255, 140, 200, 0.65);
+    line-height: 1.35;
+    z-index: 25;
+    opacity: 0;
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    pointer-events: none;
+    box-shadow: 0 14px 34px -12px rgba(255, 90, 160, 0.55);
+  }
+  .speech.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .care-bar {
+    position: fixed;
+    bottom: 1.3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+    z-index: 40;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 0.45rem 0.6rem;
+    border-radius: 999px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .care-btn {
+    border: none;
+    background: transparent;
+    color: #ffe1f1;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+  .care-btn:hover { background: rgba(255,255,255,0.15); transform: scale(1.06); }
+  .care-btn:active { transform: scale(0.95); }
+  .care-btn.active { background: linear-gradient(135deg, #ff7eb3, #c95cff); color: #fff; }
+
+  .top-text {
+    position: fixed;
+    top: 1.3rem;
+    left: 0; right: 0;
+    text-align: center;
+    z-index: 20;
+    pointer-events: none;
+    padding: 0 1rem;
+  }
+  .top-text .eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: #d9c7ff;
+    letter-spacing: 0.14em;
+    opacity: 0.85;
+    margin-bottom: 0.3rem;
+  }
+  .top-text .title {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(1.8rem, 5.5vw, 2.6rem);
+    color: #fff;
+    text-shadow: 0 0 26px rgba(255, 140, 200, 0.7);
+    line-height: 1.05;
+  }
+  .top-text .title em {
+    font-style: normal;
+    background: linear-gradient(135deg, #ffe1f1, #ff9ecb, #b7a4ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .gag-stamp {
+    position: fixed;
+    z-index: 100;
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    color: #ffd9ec;
+    text-shadow: 0 0 12px rgba(255, 130, 200, 0.85);
+    pointer-events: none;
+    opacity: 0;
+    transform: rotate(-8deg) scale(0.8);
+    white-space: nowrap;
+  }
+  .gag-stamp.show { animation: gagPop 5s ease-out forwards; }
+  @keyframes gagPop {
+    0% { opacity: 0; transform: rotate(-8deg) scale(0.8); }
+    10% { opacity: 1; transform: rotate(-6deg) scale(1.15); }
+    20% { transform: rotate(-8deg) scale(1); }
+    85% { opacity: 1; transform: rotate(-6deg) scale(1); }
+    100% { opacity: 0; transform: rotate(0deg) scale(0.95) translateY(-30px); }
+  }
+
+  .confetti {
+    position: fixed;
+    top: -20px;
+    width: 10px; height: 14px;
+    z-index: 200;
+    pointer-events: none;
+    animation: confettiFall 3s linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.8; }
+  }
+
+  #tapCover {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: radial-gradient(circle at center, #3a1058 0%, #12081e 70%, #050210 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    cursor: pointer;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+  }
+  #tapCover.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .cover-buddy {
+    font-size: 4rem;
+    animation: coverPulse 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 0 26px rgba(255, 180, 220, 0.9));
+    margin-bottom: 1rem;
+  }
+  @keyframes coverPulse {
+    0%,100% { transform: scale(1) rotate(-3deg); }
+    50% { transform: scale(1.1) rotate(3deg); }
+  }
+  .cover-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2rem, 7vw, 3rem);
+    color: #fff;
+    text-shadow: 0 0 26px rgba(255, 140, 200, 0.75);
+    margin-bottom: 0.6rem;
+  }
+  .cover-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: #d9c7ff;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 360px;
+    margin-bottom: 1.6rem;
+  }
+  .cover-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #ff7eb3, #c95cff);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.9rem 2rem;
+    border-radius: 999px;
+    box-shadow: 0 14px 30px -8px rgba(255, 80, 160, 0.8);
+    animation: pulseBtn 2s ease-in-out infinite;
+  }
+  @keyframes pulseBtn {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .music-btn {
+    position: fixed;
+    bottom: 1.2rem;
+    right: 1.2rem;
+    z-index: 800;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: linear-gradient(135deg, #ff7eb3, #c95cff);
+    color: #fff;
+    font-size: 1.15rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 26px -8px rgba(255, 90, 160, 0.75);
+    cursor: pointer;
+  }
+  .music-btn.playing { animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 520px) {
+    .buddy { width: 130px; }
+    .buddy-head { width: 92px; height: 92px; }
+    .buddy-body { width: 108px; height: 82px; }
+    .speech { font-size: 1.15rem; bottom: 7.5rem; }
+    .care-btn { font-size: 0.66rem; padding: 0.38rem 0.65rem; }
+    .care-bar { gap: 0.35rem; padding: 0.35rem 0.45rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="room"></div>
+  <canvas id="particles"></canvas>
+  <div id="rainLayer"></div>
+
+  <div class="top-text">
+    <div class="eyebrow">i'm right here with you, always</div>
+    <h1 class="title">my little <em>Bhondu</em></h1>
+  </div>
+
+  <div class="buddy-wrap" id="buddyWrap">
+    <div class="buddy" id="buddy">
+      <div class="buddy-heart" id="buddyHeart">💖</div>
+      <div class="buddy-head">
+        <img src="Satyam.jpg" alt="Satyam" />
+        <div class="buddy-eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+      </div>
+      <div class="buddy-arm left"></div>
+      <div class="buddy-arm right"></div>
+      <div class="buddy-body" id="buddyBody">Satyam</div>
+      <div class="buddy-feet"></div>
+    </div>
+  </div>
+
+  <div class="speech" id="speech">I'm right here, Bhondu.</div>
+
+  <div class="care-bar" id="careBar">
+    <button class="care-btn" data-action="hug">🫂 hug</button>
+    <button class="care-btn" data-action="chai">🍵 chai</button>
+    <button class="care-btn" data-action="sleep">🌙 sleep</button>
+    <button class="care-btn" data-action="sing">🎵 sing</button>
+    <button class="care-btn" data-action="rain">🌧️ rain</button>
+  </div>
+
+  <button class="music-btn" id="musicBtn" aria-label="Toggle music">🎵</button>
+  <audio id="bgMusic" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div id="tapCover">
+    <div class="cover-buddy">🧸</div>
+    <h1 class="cover-title">Bhondu's Little Buddy</h1>
+    <p class="cover-sub">
+      A tiny version of me, always with you. Drag me around, tap me, hug me — or shoo me away if you want. I'll come right back.
+    </p>
+    <div class="cover-btn">🤍 Tap to open</div>
+  </div>
+
+<script>
+  /* ============================================================
+     BOOT + MUSIC  (auto-start on ANY tap / touch anywhere)
+     ============================================================ */
+  const tapCover = document.getElementById('tapCover');
+  const bgMusic = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+
+  bgMusic.loop = true;
+  bgMusic.volume = 0.55;
+
+  let musicStarted = false;
+
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    bgMusic.loop = true;
+    bgMusic.volume = 0.55;
+    bgMusic.play().then(() => {
+      musicBtn.classList.add('playing');
+      musicBtn.textContent = '🎶';
+    }).catch(() => {
+      musicStarted = false;
+    });
+  }
+  function stopMusic() {
+    bgMusic.pause();
+    musicStarted = false;
+    musicBtn.classList.remove('playing');
+    musicBtn.textContent = '🎵';
+  }
+
+  musicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (bgMusic.paused) startMusic();
+    else stopMusic();
+  });
+  bgMusic.addEventListener('ended', () => {
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  });
+
+  // 🔥 AUTO-START on ANY first tap / touch / scroll anywhere
+  function keepTrying() { startMusic(); }
+  window.addEventListener('scroll', keepTrying, { passive: true });
+  window.addEventListener('touchstart', keepTrying, { passive: true });
+  window.addEventListener('touchmove', keepTrying, { passive: true });
+  window.addEventListener('pointerdown', keepTrying);
+  window.addEventListener('pointermove', keepTrying);
+  window.addEventListener('click', keepTrying);
+  window.addEventListener('keydown', keepTrying);
+
+  // retry every 300ms until it actually starts
+  const retryInterval = setInterval(() => {
+    if (!bgMusic.paused) { clearInterval(retryInterval); return; }
+    startMusic();
+  }, 300);
+  bgMusic.addEventListener('playing', () => {
+    musicStarted = true;
+    musicBtn.classList.add('playing');
+    musicBtn.textContent = '🎶';
+    clearInterval(retryInterval);
+  });
+
+  function hideCover() {
+    tapCover.classList.add('hide');
+    startMusic();
+    setTimeout(() => showSpeech("I'm right here, Bhondu. 🤍"), 900);
+  }
+  tapCover.addEventListener('click', hideCover);
+  tapCover.addEventListener('touchstart', hideCover, { passive: true });
+
+  /* ============================================================
+     SOFT PARTICLES
+     ============================================================ */
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  function resize() {
+    W = canvas.width = window.innerWidth * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const emojis = ['🤍', '✨', '💖', '🌸', '🌙', '💗'];
+  const particles = [];
+  for (let i = 0; i < 26; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: (Math.random() * 12 + 8) * devicePixelRatio,
+      vy: -(Math.random() * 0.25 + 0.08) * devicePixelRatio,
+      vx: (Math.random() - 0.5) * 0.15 * devicePixelRatio,
+      emoji: emojis[Math.floor(Math.random() * emojis.length)],
+      alpha: Math.random() * 0.35 + 0.15,
+      wobble: Math.random() * Math.PI * 2
+    });
+  }
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of particles) {
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(p.wobble) * 0.35;
+      p.wobble += 0.018;
+      if (p.y < -40) { p.y = H + 40; p.x = Math.random() * W; }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.font = `${p.size}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.emoji, p.x, p.y);
+      ctx.restore();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  /* ============================================================
+     SPEECH BUBBLE
+     ============================================================ */
+  const speech = document.getElementById('speech');
+  let speechTimer = null;
+  function showSpeech(text, hold = 4000) {
+    speech.textContent = text;
+    speech.classList.add('show');
+    clearTimeout(speechTimer);
+    speechTimer = setTimeout(() => speech.classList.remove('show'), hold);
+  }
+
+  /* ============================================================
+     DRAG THE BUDDY
+     ============================================================ */
+  const buddyWrap = document.getElementById('buddyWrap');
+  const buddy = document.getElementById('buddy');
+  const buddyHeart = document.getElementById('buddyHeart');
+
+  let dragging = false;
+  let dragStart = { x: 0, y: 0 };
+  let buddyPos = { x: 0, y: 0 };
+  let lastTapTime = 0;
+  let rapidTapCount = 0;
+
+  function setBuddyPos(x, y) {
+    buddyPos.x = x;
+    buddyPos.y = y;
+    buddyWrap.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+  }
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function startDrag(x, y) {
+    dragging = true;
+    dragStart.x = x - buddyPos.x;
+    dragStart.y = y - buddyPos.y;
+    buddyWrap.style.transition = 'none';
+  }
+  function moveDrag(x, y) {
+    if (!dragging) return;
+    const nx = clamp(x - dragStart.x, -window.innerWidth * 0.35, window.innerWidth * 0.35);
+    const ny = clamp(y - dragStart.y, -window.innerHeight * 0.35, window.innerHeight * 0.35);
+    setBuddyPos(nx, ny);
+  }
+  function endDrag() {
+    dragging = false;
+    buddyWrap.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  }
+
+  buddyWrap.addEventListener('pointerdown', (e) => {
+    startDrag(e.clientX, e.clientY);
+    buddyWrap.setPointerCapture(e.pointerId);
+  });
+  buddyWrap.addEventListener('pointermove', (e) => { moveDrag(e.clientX, e.clientY); });
+  buddyWrap.addEventListener('pointerup', endDrag);
+  buddyWrap.addEventListener('pointercancel', endDrag);
+
+  buddyWrap.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    startDrag(t.clientX, t.clientY);
+  }, { passive: true });
+  buddyWrap.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    moveDrag(t.clientX, t.clientY);
+  }, { passive: true });
+  buddyWrap.addEventListener('touchend', endDrag);
+
+  /* ============================================================
+     TAP THE BUDDY
+     ============================================================ */
+  let tapCount = 0;
+  let tapTimeout = null;
+
+  buddyWrap.addEventListener('click', (e) => {
+    if (dragging) return;
+
+    const now = Date.now();
+    if (now - lastTapTime < 700) rapidTapCount++;
+    else rapidTapCount = 1;
+    lastTapTime = now;
+
+    if (rapidTapCount >= 3) {
+      rapidTapCount = 0;
+      triggerShoo();
+      return;
+    }
+
+    buddyWrap.classList.add('tap');
+    buddyHeart.textContent = '💖';
+    buddyHeart.classList.remove('show');
+    void buddyHeart.offsetWidth;
+    buddyHeart.classList.add('show');
+
+    const lines = [
+      "I'm right here, Bhondu 🤍",
+      "You're doing great, you know.",
+      "I miss you. But I'm here.",
+      "You can rest now. I'll stay.",
+      "Chal, don't worry. I'm here.",
+      "Meri jaan, breathe.",
+      "You're my favorite person."
+    ];
+    showSpeech(lines[Math.floor(Math.random() * lines.length)], 3200);
+
+    setTimeout(() => buddyWrap.classList.remove('tap'), 600);
+
+    tapCount++;
+    clearTimeout(tapTimeout);
+    tapTimeout = setTimeout(() => { tapCount = 0; }, 1800);
+    if (tapCount >= 3) {
+      tapCount = 0;
+      triggerBirthday();
+    }
+  });
+
+  /* ============================================================
+     SHOO REACTION
+     ============================================================ */
+  function triggerShoo() {
+    buddyWrap.classList.remove('hug', 'sleep', 'dance', 'tap');
+    buddyWrap.classList.add('shoo');
+    showSpeech("arre nahi nahi — main kahaan jaunga? 🤍", 3600);
+    setTimeout(() => buddyWrap.classList.remove('shoo'), 1500);
+    setTimeout(() => {
+      buddyHeart.textContent = '🤍';
+      buddyHeart.classList.remove('show');
+      void buddyHeart.offsetWidth;
+      buddyHeart.classList.add('show');
+      setTimeout(() => buddyHeart.textContent = '💖', 1600);
+    }, 900);
+  }
+
+  /* ============================================================
+     CARE BUTTONS
+     ============================================================ */
+  const careBar = document.getElementById('careBar');
+  const careBtns = careBar.querySelectorAll('.care-btn');
+
+  careBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const action = btn.dataset.action;
+      careBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      performCare(action);
+    });
+  });
+
+  function performCare(action) {
+    buddyWrap.classList.remove('hug', 'sleep', 'dance', 'shoo');
+
+    if (action === 'hug') {
+      buddyWrap.classList.add('hug');
+      showSpeech("Squeezing you so tight right now 🤍", 3200);
+      burstHearts();
+      setTimeout(() => buddyWrap.classList.remove('hug'), 1800);
+    }
+    if (action === 'chai') {
+      buddyHeart.textContent = '☕';
+      buddyHeart.classList.remove('show'); void buddyHeart.offsetWidth;
+      buddyHeart.classList.add('show');
+      showSpeech("Made you chai — extra sweet, just how you like it ☕", 3200);
+      setTimeout(() => buddyHeart.textContent = '💖', 1800);
+    }
+    if (action === 'sleep') {
+      buddyWrap.classList.add('sleep');
+      showSpeech("Shhh… you can sleep now. I'm right here beside you 🌙", 4000);
+      document.getElementById('room').className = 'night';
+    }
+    if (action === 'sing') {
+      buddyWrap.classList.add('dance');
+      showSpeech("🎵 'Until I found you…' — I'm humming it for you.", 4000);
+      if (bgMusic.paused) startMusic();
+      setTimeout(() => buddyWrap.classList.remove('dance'), 3000);
+    }
+    if (action === 'rain') {
+      toggleRain();
+      showSpeech("I've got the umbrella — I won't let you get wet 🌧️", 3400);
+      document.getElementById('room').className = 'rainy';
+    }
+  }
+
+  /* ============================================================
+     RAIN LAYER
+     ============================================================ */
+  const rainLayer = document.getElementById('rainLayer');
+  let rainActive = false;
+  function toggleRain() {
+    rainActive = !rainActive;
+    if (rainActive) {
+      rainLayer.classList.add('show');
+      for (let i = 0; i < 60; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'raindrop';
+        drop.style.left = Math.random() * 100 + 'vw';
+        drop.style.animationDuration = (Math.random() * 1.2 + 0.9) + 's';
+        drop.style.animationDelay = (Math.random() * 1.5) + 's';
+        rainLayer.appendChild(drop);
+      }
+    } else {
+      rainLayer.classList.remove('show');
+      setTimeout(() => rainLayer.innerHTML = '', 1000);
+    }
+  }
+
+  /* ============================================================
+     HEART BURST
+     ============================================================ */
+  function burstHearts() {
+    const rect = buddyWrap.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const emojis2 = ['💖', '🤍', '💗', '✨', '💕'];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('div');
+      el.textContent = emojis2[Math.floor(Math.random() * emojis2.length)];
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 100 + 40;
+      const dx = Math.cos(angle) * speed;
+      const dy = Math.sin(angle) * speed - 60;
+      el.style.cssText = `
+        position: fixed;
+        left: ${cx}px;
+        top: ${cy}px;
+        font-size: ${Math.random() * 14 + 14}px;
+        pointer-events: none;
+        z-index: 900;
+        transform: translate(-50%, -50%);
+        filter: drop-shadow(0 0 12px rgba(255,150,220,0.9));
+        transition: transform 1.5s ease-out, opacity 1.5s ease-out;
+      `;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => {
+        el.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.2)`;
+        el.style.opacity = '0';
+      });
+      setTimeout(() => el.remove(), 1600);
+    }
+  }
+
+  /* ============================================================
+     BIRTHDAY SURPRISE
+     ============================================================ */
+  function triggerBirthday() {
+    showSpeech("🎂 Happy birthday, Bhondu! Make a wish — I'm listening.", 5000);
+    const colors = ['#ff5f9e', '#ffd88a', '#a78bfa', '#7dd3fc', '#ff8ac0', '#fff'];
+    for (let i = 0; i < 80; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+      c.style.animationDelay = (Math.random() * 1) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5000);
+    }
+    document.getElementById('room').className = 'morning';
+  }
+
+  /* ============================================================
+     RANDOM SPEECH CYCLING
+     ============================================================ */
+  const autoLines = [
+    "I'm right here, Bhondu. 🤍",
+    "You don't have to carry anything alone.",
+    "Did you drink water today?",
+    "Breathe. I'm not going anywhere.",
+    "You're doing better than you think.",
+    "One day we'll be in the same room. Until then — I'm here.",
+    "I'm proud of you.",
+    "Bhondu… I miss you. But I'm right here."
+  ];
+  setInterval(() => {
+    if (!speech.classList.contains('show') && tapCover.classList.contains('hide')) {
+      showSpeech(autoLines[Math.floor(Math.random() * autoLines.length)], 4200);
+    }
+  }, 10000);
+
+  /* ============================================================
+     GAG STAMPS
+     ============================================================ */
+  const gagLines = [
+    '"maarungi na abhi 😤"',
+    'maarungi na abhi 😤',
+    'Chal maarungi na abhi 😤',
+    '"chalo hato, hat jao 😤"',
+    'chalo hato, hat jao! 😤',
+    'hat jao na abhi 😤'
+  ];
+  setInterval(() => {
+    if (!tapCover.classList.contains('hide')) return;
+    if (Math.random() < 0.6) {
+      const stamp = document.createElement('div');
+      stamp.className = 'gag-stamp show';
+      stamp.textContent = gagLines[Math.floor(Math.random() * gagLines.length)];
+      stamp.style.left = (Math.random() * 50 + 25) + 'vw';
+      stamp.style.top = (Math.random() * 40 + 30) + 'vh';
+      document.body.appendChild(stamp);
+      setTimeout(() => stamp.remove(), 5200);
+    }
+  }, 11000);
+
+  /* ============================================================
+     OCCASIONAL SHOO SPEECH FROM HER
+     ============================================================ */
+  const herLines = [
+    "chalo hato, hat jao 😤",
+    "hat jao na, maarungi abhi 😤",
+    "chalo hato yahan se! 😤",
+    "maarungi na abhi 😤"
+  ];
+  setInterval(() => {
+    if (!tapCover.classList.contains('hide')) return;
+    if (!speech.classList.contains('show') && Math.random() < 0.4) {
+      showSpeech(herLines[Math.floor(Math.random() * herLines.length)], 3000);
+      setTimeout(() => {
+        if (tapCover.classList.contains('hide')) {
+          showSpeech("nahi hatunga, Bhondu 🤍", 3000);
+        }
+      }, 3400);
+    }
+  }, 17000);
+</script>
+</body>
+</html>
